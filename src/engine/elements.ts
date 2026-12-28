@@ -17,6 +17,12 @@ export type TenGod =
   | 'indirectResource' // 偏印
   | 'directResource'; // 正印
 
+/** All Ten Gods, in the traditional order: peers, output, wealth, officer, resource. */
+export const TEN_GODS: TenGod[] = [
+  'friend', 'robWealth', 'eatingGod', 'hurtingOfficer', 'indirectWealth',
+  'directWealth', 'sevenKillings', 'directOfficer', 'indirectResource', 'directResource',
+];
+
 /** Ten God 十神 of `stem` relative to the Day Master stem. */
 export function tenGod(dayMaster: number, stem: number): TenGod {
   const me = STEM_ELEMENT[dayMaster];

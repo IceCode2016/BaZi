@@ -19,4 +19,13 @@ export const elementColors: Record<Element, string> = {
   water: '#1F5A8C',
 };
 
+/** Swatches shown for the lucky color of each element. */
+export const luckySwatches: Record<Element, string[]> = {
+  wood: ['#2E8B57', '#8FBC5A'],
+  fire: ['#D32F2F'],
+  earth: ['#E0B030', '#8B5A2B'],
+  metal: ['#FFFFFF', '#D4AF37'],
+  water: ['#1A1A1A', '#1B3A6B'],
+};
+
 export const spacing = (n: number) => n * 4;

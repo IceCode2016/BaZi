@@ -3,6 +3,9 @@
 # dependencies
 node_modules/
 
+# server database
+server/data/
+
 # Expo
 .expo/
 dist/

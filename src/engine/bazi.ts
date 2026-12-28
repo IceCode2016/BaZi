@@ -1,6 +1,6 @@
 import { Solar } from 'lunar-javascript';
 import { BRANCHES, BRANCH_ELEMENT, Element, ELEMENTS, HIDDEN_STEMS, NAYIN, NaYin, STEMS, STEM_ELEMENT, isYang } from './constants';
-import { controls, generates, TenGod, tenGod } from './elements';
+import { controls, generates, TEN_GODS, TenGod, tenGod } from './elements';
 import { WallTime, trueSolarOffsetMinutes, tzOffsetMinutes, utcToWall, zonedToUtc } from './time';
 
 export type Gender = 'male' | 'female';
@@ -55,6 +55,8 @@ export interface BaziChart {
   /** UTC instant of birth. */
   birthUtc: number;
   elements: ElementBalance;
+  /** Share of each Ten God as fractions summing to 1, weighted like the elements. The Day Master itself is left out. */
+  tenGods: Record<TenGod, number>;
   luck: {
     forward: boolean;
     /** When the first luck pillar begins. */
@@ -166,8 +168,25 @@ export function computeChart(input: BirthInput): BaziChart {
     solarTime,
     birthUtc,
     elements: balance(pillars, month, dm),
+    tenGods: tenGodShares(pillars, month),
     luck: { forward: yun.isForward(), start: solarToWall(yun.getStartSolar()), pillars: luckPillars },
   };
+}
+
+/** Weight of each hidden stem in a pillar, with the month branch counted more heavily. */
+const hiddenWeights = (p: Pillar, month: Pillar) =>
+  HIDDEN_WEIGHTS[p.hiddenStems.length].map((w) => w * (p === month ? MONTH_BRANCH_FACTOR : 1));
+
+function tenGodShares(pillars: Pillar[], month: Pillar): Record<TenGod, number> {
+  const raw = Object.fromEntries(TEN_GODS.map((g) => [g, 0])) as Record<TenGod, number>;
+  for (const p of pillars) {
+    if (p.stemTenGod) raw[p.stemTenGod] += 1;
+    const w = hiddenWeights(p, month);
+    p.hiddenStems.forEach((h, i) => (raw[h.tenGod!] += w[i]));
+  }
+  const total = TEN_GODS.reduce((sum, g) => sum + raw[g], 0);
+  for (const g of TEN_GODS) raw[g] /= total;
+  return raw;
 }
 
 const zero = (): Record<Element, number> => ({ wood: 0, fire: 0, earth: 0, metal: 0, water: 0 });
@@ -179,9 +198,8 @@ export function balance(pillars: Pillar[], month: Pillar, dm: number): ElementBa
     counts[p.stemElement] += 1;
     counts[p.branchElement] += 1;
     raw[p.stemElement] += 1;
-    const factor = p === month ? MONTH_BRANCH_FACTOR : 1;
-    const w = HIDDEN_WEIGHTS[p.hiddenStems.length];
-    p.hiddenStems.forEach((h, i) => (raw[h.element] += w[i] * factor));
+    const w = hiddenWeights(p, month);
+    p.hiddenStems.forEach((h, i) => (raw[h.element] += w[i]));
   }
   const total = ELEMENTS.reduce((sum, e) => sum + raw[e], 0);
   const weights = zero();

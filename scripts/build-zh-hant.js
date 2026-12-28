@@ -11,6 +11,13 @@ const out = src
   .replace(/'([^'\\]*)'/g, (m, s) => `'${convert(s)}'`)
   // OpenCC turns the branch 丑 into 醜 ("ugly"); the earthly branch is 丑 in both scripts.
   .replace(/醜/g, '丑')
+  // Likewise 天干/藏干 (stems) must keep 干, not 幹 or 乾.
+  .replace(/(天|藏)[幹乾]/g, '$1干')
+  // Usual Taiwan and Hong Kong wording for account screens.
+  .replace(/賬號/g, '帳號')
+  .replace(/退出登入/g, '登出')
+  .replace(/瞭解/g, '了解')
+  .replace(/檢視/g, '查看')
   .replace(/const zhHans/g, 'const zhHant')
   .replace(/export default zhHans/g, 'export default zhHant');
 fs.writeFileSync(

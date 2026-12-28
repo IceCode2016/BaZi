@@ -4,20 +4,45 @@ A cross-platform (Android and iPhone) app for BaZi (Four Pillars of Destiny, 八
 
 ## Getting started
 
+The app needs the server running, so use two terminal windows. Node.js 22.18 or newer is required.
+
 ```bash
-npm install
-npm test          # calculation engine tests
-npm run typecheck
+# Window 1: the server
+cd server
+npm install       # first time only
+npm start
+
+# Window 2: the app
+npm install       # first time only
 npx expo start    # then scan the QR code with Expo Go on your phone
 ```
 
+The phone and the computer must be on the same Wi-Fi. If the app says it cannot reach the server, allow Node.js through the Windows firewall for private networks.
+
+Checks: `npm test` and `npm run typecheck`, both here and in `server/`.
+
 ## Project layout
 
-- `src/app/` screens (Expo Router): home list, new chart form, chart view, settings
+- `src/app/` screens (Expo Router): welcome (register and log in), birth details, my reading, charts for other people, settings
+- `src/account/` talks to the server and remembers who is signed in
+- `server/` accounts and birth info
 - `src/engine/` BaZi calculations, no UI code, fully unit tested
 - `src/i18n/` English, Simplified Chinese and Traditional Chinese text. `zhHant.ts` is generated from `zhHans.ts` with `npm run build:zh-hant`, then reviewed by hand
 - `src/data/cities.json` about 7,300 cities with time zone and longitude, built with `npm run build:cities`
-- `src/storage/` saved charts, stored only on the phone
+- `src/storage/` charts for other people, stored only on the phone
+
+## Server (`server/`)
+
+A small [Fastify](https://fastify.dev) server with a SQLite database in one file, `server/data/bazi.db`. It stores each username, a scrypt hash of the password, and the birth info. The phone does the BaZi calculation, so a reading still opens offline.
+
+| Request | Purpose |
+| --- | --- |
+| `POST /register`, `POST /login` | Return a sign-in token, valid for 90 days |
+| `POST /logout` | Ends that sign-in |
+| `GET /me`, `PUT /me/birth` | Read the account, save birth info |
+| `POST /me/delete` | Deletes the account after checking the password |
+
+Settings (environment variables): `PORT` (3000), `DATABASE_FILE`, and `TRUST_PROXY=1` when hosted behind a proxy. A published app must be built with `EXPO_PUBLIC_API_URL` set to the server's `https://` address.
 
 ## Calculation engine (`src/engine`)
 
@@ -29,5 +54,7 @@ npx expo start    # then scan the QR code with Expo Go on your phone
 - **Zi hour**: by default the day changes at 23:00 (早子时 / 晚子时 counted as the next day). It can be set to midnight instead.
 - **Unknown birth hour** gives a three-pillar chart.
 - **Five Elements balance** weights visible stems at 1, hidden stems at 1 / 0.7+0.3 / 0.6+0.3+0.1, and the month branch at 1.5×. The strong/weak Day Master read is a simplified rule meant for beginners.
+- **Ten Gods distribution** uses the same weights as the elements and leaves out the Day Master itself.
+- **Lucky color and direction** follow the scarcest of the helpful elements, or the scarcest element overall when the chart is balanced.
 
 Solar terms and the sexagenary calendar come from [lunar-javascript](https://github.com/6tail/lunar-javascript).

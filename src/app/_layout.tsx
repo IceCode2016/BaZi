@@ -2,14 +2,17 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { restoreSession, useUser } from '../account/session';
 import { loadLanguageSetting } from '../i18n';
 import { colors } from '../ui/theme';
 
 export default function RootLayout() {
   const { t } = useTranslation();
+  const signedIn = useUser() !== null;
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    loadLanguageSetting().finally(() => setReady(true));
+    // A failed restore shows the welcome screen, where the person can log in again.
+    Promise.allSettled([loadLanguageSetting(), restoreSession()]).then(() => setReady(true));
   }, []);
   if (!ready) return null;
   return (
@@ -23,10 +26,17 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        <Stack.Screen name="index" options={{ title: t('app.title') }} />
-        <Stack.Screen name="new" options={{ title: t('app.newChart') }} />
-        <Stack.Screen name="chart/[id]" options={{ title: '' }} />
-        <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+        <Stack.Protected guard={signedIn}>
+          <Stack.Screen name="index" options={{ title: t('account.myReading') }} />
+          <Stack.Screen name="birth" options={{ title: t('account.birthTitle') }} />
+          <Stack.Screen name="charts" options={{ title: t('account.otherCharts') }} />
+          <Stack.Screen name="new" options={{ title: t('app.newChart') }} />
+          <Stack.Screen name="chart/[id]" options={{ title: '' }} />
+          <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="welcome" options={{ title: t('app.title') }} />
+        </Stack.Protected>
       </Stack>
     </>
   );
