@@ -26,9 +26,8 @@ export default function MyReading() {
       <ChartView
         input={user.birth.input}
         footer={
-          <View style={{ gap: spacing(3), marginBottom: spacing(4) }}>
+          <View style={{ marginBottom: spacing(4) }}>
             <Button kind="secondary" label={t('account.editBirth')} onPress={() => router.push('/birth')} />
-            <Button kind="secondary" label={t('account.otherCharts')} onPress={() => router.push('/charts')} />
           </View>
         }
       />

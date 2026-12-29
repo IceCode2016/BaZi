@@ -29,10 +29,13 @@ export default function RootLayout() {
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="index" options={{ title: t('account.myReading') }} />
           <Stack.Screen name="birth" options={{ title: t('account.birthTitle') }} />
-          <Stack.Screen name="charts" options={{ title: t('account.otherCharts') }} />
-          <Stack.Screen name="new" options={{ title: t('app.newChart') }} />
-          <Stack.Screen name="chart/[id]" options={{ title: '' }} />
           <Stack.Screen name="settings" options={{ title: t('settings.title') }} />
+        </Stack.Protected>
+        {/* Removed screens. Delete this block once charts.tsx, new.tsx and chart/ are deleted. */}
+        <Stack.Protected guard={false}>
+          <Stack.Screen name="charts" />
+          <Stack.Screen name="new" />
+          <Stack.Screen name="chart/[id]" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="welcome" options={{ title: t('app.title') }} />

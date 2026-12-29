@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { BRANCHES, BRANCH_PINYIN, ELEMENTS, Element, STEMS, STEM_PINYIN } from '../engine/constants';
-import type { ElementBalance, Pillar } from '../engine/bazi';
+import { ELEMENTS, Element } from '../engine/constants';
+import type { ElementBalance } from '../engine/bazi';
 import { toPercents } from '../engine/percent';
 import { TEN_GODS, TenGod } from '../engine/elements';
 import { colors, elementColors, spacing } from './theme';
@@ -32,52 +32,6 @@ export function Button({ label, onPress, kind = 'primary', disabled }: { label: 
     >
       <Text style={[styles.buttonText, { color: primary ? colors.accentText : colors.accent }]}>{label}</Text>
     </Pressable>
-  );
-}
-
-const usePinyin = () => {
-  const { i18n } = useTranslation();
-  return !i18n.language.startsWith('zh');
-};
-
-function Glyph({ char, pinyin, element }: { char: string; pinyin?: string; element: Element }) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.glyph}>
-      <Text style={[styles.glyphChar, { color: elementColors[element] }]}>{char}</Text>
-      {pinyin ? <Text style={styles.small}>{pinyin}</Text> : null}
-      <Text style={[styles.small, { color: elementColors[element] }]}>{t(`element.${element}`)}</Text>
-    </View>
-  );
-}
-
-/** One column of the chart: stem on top, branch below, with Ten Gods and hidden stems. */
-export function PillarColumn({ title, pillar, isDay }: { title: string; pillar: Pillar | null; isDay?: boolean }) {
-  const { t } = useTranslation();
-  const pinyin = usePinyin();
-  if (!pillar) {
-    return (
-      <View style={styles.column}>
-        <Text style={styles.columnTitle}>{title}</Text>
-        <Text style={[styles.small, { marginTop: spacing(8), textAlign: 'center' }]}>{t('chart.unknownHour')}</Text>
-      </View>
-    );
-  }
-  return (
-    <View style={[styles.column, isDay && styles.dayColumn]}>
-      <Text style={styles.columnTitle}>{title}</Text>
-      <Text style={styles.tenGod}>{isDay ? t('chart.dayMaster') : t(`tenGod.${pillar.stemTenGod}`)}</Text>
-      <Glyph char={STEMS[pillar.stem]} pinyin={pinyin ? STEM_PINYIN[pillar.stem] : undefined} element={pillar.stemElement} />
-      <Glyph char={BRANCHES[pillar.branch]} pinyin={pinyin ? BRANCH_PINYIN[pillar.branch] : undefined} element={pillar.branchElement} />
-      <View style={styles.hidden}>
-        {pillar.hiddenStems.map((h) => (
-          <Text key={h.stem} style={[styles.small, { color: elementColors[h.element] }]}>
-            {STEMS[h.stem]} {h.tenGod ? t(`tenGod.${h.tenGod}`) : ''}
-          </Text>
-        ))}
-      </View>
-      <Text style={[styles.small, { marginTop: spacing(1), textAlign: 'center' }]}>{t(`naYin.${pillar.naYin}`)}</Text>
-    </View>
   );
 }
 
@@ -127,7 +81,7 @@ export function TenGodBars({ shares, dayMaster }: { shares: Record<TenGod, numbe
           pct={r.pct}
           color={elementColors[r.element]}
           labelWidth={118}
-          note={r.pct > 0 ? t(`tenGodMeaning.${r.god}`) : undefined}
+          note={t(`tenGodMeaning.${r.god}`)}
         />
       ))}
     </View>
@@ -139,7 +93,7 @@ export function ElementChips({ label, elements }: { label: string; elements: Ele
   if (!elements.length) return null;
   return (
     <View style={styles.chipRow}>
-      <Text style={styles.body}>{label}: </Text>
+      <Text style={[styles.body, { fontWeight: '700' }]}>{label}: </Text>
       {elements.map((e) => (
         <View key={e} style={[styles.chip, { borderColor: elementColors[e] }]}>
           <Text style={{ color: elementColors[e], fontWeight: '600' }}>{t(`element.${e}`)}</Text>
@@ -179,13 +133,6 @@ export const styles = StyleSheet.create({
   buttonPrimary: { backgroundColor: colors.accent },
   buttonSecondary: { borderWidth: 1, borderColor: colors.accent },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  column: { flex: 1, alignItems: 'center', paddingVertical: spacing(2), borderRadius: 8 },
-  dayColumn: { backgroundColor: '#F6EEE4' },
-  columnTitle: { fontSize: 13, fontWeight: '700', color: colors.ink },
-  tenGod: { fontSize: 11, color: colors.muted, marginVertical: spacing(1), textAlign: 'center' },
-  glyph: { alignItems: 'center', marginVertical: spacing(1) },
-  glyphChar: { fontSize: 34, fontWeight: '600' },
-  hidden: { marginTop: spacing(1), alignItems: 'center' },
   barRow: { flexDirection: 'row', alignItems: 'center' },
   barLabel: { fontWeight: '600' },
   barTrack: { flex: 1, height: 12, backgroundColor: '#EEE8DF', borderRadius: 6, overflow: 'hidden' },

@@ -76,7 +76,7 @@ function Segmented<T extends string>({ options, value, onChange }: { options: { 
   );
 }
 
-export const Field = ({ label, help, children }: { label: string; help?: string; children: React.ReactNode }) => (
+export const Field = ({ label, help, children }: { label: string; help?: string; children: ReactNode }) => (
   <View style={{ marginBottom: spacing(4) }}>
     <Text style={styles.label}>{label}</Text>
     {children}
@@ -84,14 +84,13 @@ export const Field = ({ label, help, children }: { label: string; help?: string;
   </View>
 );
 
-/** Birth info entry, used for the account holder and for charts saved on the phone. */
+/** Birth info entry. */
 export function BirthForm({
   title,
   intro,
   initial,
   submitLabel,
   onSubmit,
-  children,
 }: {
   title: string;
   intro?: string;
@@ -99,8 +98,6 @@ export function BirthForm({
   submitLabel: string;
   /** Errors thrown here are shown above the button. */
   onSubmit: (birth: Birth) => Promise<void>;
-  /** Extra fields shown first. */
-  children?: ReactNode;
 }) {
   const start = initial?.input;
   const { t } = useTranslation();
@@ -147,8 +144,7 @@ export function BirthForm({
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Section title={title} intro={intro}>
-        {children}
-        <Field label={t('form.gender')} help={t('form.genderHelp')}>
+        <Field label={t('form.gender')}>
           <Segmented
             value={gender}
             onChange={setGender}

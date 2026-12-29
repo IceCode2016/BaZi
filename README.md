@@ -23,13 +23,12 @@ Checks: `npm test` and `npm run typecheck`, both here and in `server/`.
 
 ## Project layout
 
-- `src/app/` screens (Expo Router): welcome (register and log in), birth details, my reading, charts for other people, settings
+- `src/app/` screens (Expo Router): welcome (register and log in), birth details, my reading, settings
 - `src/account/` talks to the server and remembers who is signed in
 - `server/` accounts and birth info
 - `src/engine/` BaZi calculations, no UI code, fully unit tested
 - `src/i18n/` English, Simplified Chinese and Traditional Chinese text. `zhHant.ts` is generated from `zhHans.ts` with `npm run build:zh-hant`, then reviewed by hand
 - `src/data/cities.json` about 7,300 cities with time zone and longitude, built with `npm run build:cities`
-- `src/storage/` charts for other people, stored only on the phone
 
 ## Server (`server/`)
 
